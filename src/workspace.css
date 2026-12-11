@@ -1,0 +1,75 @@
+
+.settings-header { position: relative; gap: 8px; }
+.settings-header .brand { margin-right: auto; }
+.workspace-more { flex: none; }
+.workspace-more .popover-trigger { width: 32px; height: 32px; padding: 0; }
+.workspace-more .popover-trigger[data-selected] { background: var(--accent-soft); color: var(--accent); }
+.workspace-popover { position: relative; min-width: 0; }
+.popover-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; border-radius: 8px; padding: 4px 8px; }
+.popover-trigger span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popover-trigger:hover:not(:disabled), .workspace-popover:has(.popover-items:popover-open) .popover-trigger { background: var(--hover); }
+.popover-trigger:disabled { opacity: 1; cursor: default; }
+.popover-items { position: fixed; inset: auto; margin: 6px 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; width: max-content; min-width: min(144px, calc(100dvw - 24px)); max-width: min(268px, calc(100dvw - 24px)); max-height: min(192px, 52dvh); overflow: auto; overscroll-behavior: contain; padding: 4px; border-radius: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: left; }
+.popover-items:popover-open { animation: panel-enter 160ms var(--ease); }
+.popover-items button { display: block; width: 100%; min-height: 32px; border-radius: 8px; padding: 6px 8px; text-align: left; font-size: 13px; overflow-wrap: anywhere; }
+.popover-items button:hover { background: var(--hover); }
+.popover-items button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
+.popover-divider { height: 1px; margin: 4px 6px; background: var(--line); }
+.widget-project-picker { position: absolute; z-index: 4; bottom: 11%; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); font-size: 13px; color: var(--secondary); }
+.widget-project-picker .popover-items { position-area: block-start; }
+.workspace-tabs.tabs { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.workspace-tabs .tab-indicator { width: calc((100% - 8px) / 2); }
+.workspace-tabs button[aria-pressed=true] { color: var(--ink); }
+.project-summary { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 216px; gap: 8px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in oklab, var(--wash) 70%, var(--paper)); }
+.summary-picker { max-width: 84%; color: var(--secondary); }
+.summary-picker .popover-trigger svg { color: var(--muted); }
+.summary-picker .popover-items { position-area: block-end; }
+.project-summary p, .project-feedback { margin: 0; color: var(--secondary); font-size: 12px; }
+.overview-days { display: flex; gap: 8px; align-items: baseline; }
+.overview-days strong, .workspace-time { font-variant-numeric: tabular-nums; font-weight: 350; letter-spacing: -.035em; font-size: clamp(42px, 17vw, 76px); line-height: 1.04; }
+.overview-days span { color: var(--secondary); font-size: 15px; }
+.project-scroll { display: flex; flex-direction: column; }
+.project-manager { min-height: 0; display: flex; flex: 1; flex-direction: column; }
+.project-toolbar > div:first-of-type { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.project-toolbar h1 { margin: 0; }
+.project-toolbar .button { display: inline-flex; align-items: center; gap: 4px; }
+.project-feedback { padding-bottom: 8px; }
+.project-manager .project-list { overflow-y: auto; min-height: 0; }
+.project-manager .project-row { min-height: 60px; }
+.project-manager .statistics-entry { margin-top: 8px; flex: none; }
+.preference-sections button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.preference-sections button:hover { color: var(--accent); }
+.preference-sections small { display: block; margin-top: 4px; color: var(--secondary); font-size: 12px; }
+.workspace-guide dt { margin-top: 12px; font-weight: 500; }
+.workspace-guide dd { margin: 4px 0 0; color: var(--secondary); line-height: 1.55; font-size: 13px; }
+.workspace-timer { text-align: center; padding: 12px 12px 14px; margin-top: 12px; background: color-mix(in oklab, var(--wash) 70%, var(--paper)); border: 1px solid var(--line); border-radius: 16px; }
+.focus-project-picker { display: inline-block; max-width: 92%; color: var(--secondary); font-size: 12px; }
+.focus-project-picker .popover-trigger { padding: 2px 8px; }
+.focus-project-picker .popover-trigger svg { color: var(--muted); }
+.focus-project-picker .popover-items { position-area: block-end; }
+.workspace-time { font-size: clamp(36px, 14vw, 60px); margin: 4px 0 10px; }
+.workspace-timer .button + .button { margin-left: 8px; }
+.field-error { color: var(--accent); font-size: 12px; }
+
+.widget-project-picker.project-caption { margin: 0; overflow: visible; }
+.settings-scroll > h1, .settings-scroll > .page-enter > h1 { margin: 4px 0 16px; }
+
+.panel-nav { width: clamp(112px, 43cqi, 164px); min-width: 0; flex: 0 1 auto; }
+.panel-nav-track { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 2px; }
+.panel-nav-track button { padding-inline: 4px; }
+.panel-nav-track[data-direction="1"] { animation: nav-from-right 180ms var(--ease); }
+.panel-nav-track[data-direction="-1"] { animation: nav-from-left 180ms var(--ease); }
+@keyframes nav-from-right { from { transform: translateX(10px); opacity: .65; } }
+@keyframes nav-from-left { from { transform: translateX(-10px); opacity: .65; } }
+
+@container workspace (max-width: 315px) {
+  .settings-header { gap: 4px; }
+  .settings-header .brand { height: 28px; }
+  .settings-header :is(.close-settings, .workspace-more .popover-trigger) { width: 28px; }
+  .panel-nav-track button { font-size: 11px; }
+  .until-inputs { flex-wrap: wrap; }
+  .until-inputs .button { margin-inline-start: 0; }
+}
+@supports not (position-area: block-end) {
+  :is(.date-popover, .popover-items) { inset: 12px; margin: auto; height: fit-content; }
+}

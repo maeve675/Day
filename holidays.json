@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "years": [
+    {
+      "year": 2025,
+      "published": "2024-11-12",
+      "url": "https://www.gov.cn/zhengce/content/202411/content_6986382.htm",
+      "holidays": [
+        {
+          "name": "元旦",
+          "start": "01-01",
+          "end": "01-01",
+          "workdays": []
+        },
+        {
+          "name": "春节",
+          "start": "01-28",
+          "end": "02-04",
+          "workdays": [
+            "01-26",
+            "02-08"
+          ]
+        },
+        {
+          "name": "清明节",
+          "start": "04-04",
+          "end": "04-06",
+          "workdays": []
+        },
+        {
+          "name": "劳动节",
+          "start": "05-01",
+          "end": "05-05",
+          "workdays": [
+            "04-27"
+          ]
+        },
+        {
+          "name": "端午节",
+          "start": "05-31",
+          "end": "06-02",
+          "workdays": []
+        },
+        {
+          "name": "国庆节、中秋节",
+          "start": "10-01",
+          "end": "10-08",
+          "workdays": [
+            "09-28",
+            "10-11"
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "published": "2025-11-04",
+      "url": "https://www.gov.cn/zhengce/content/202511/content_7047090.htm",
+      "holidays": [
+        {
+          "name": "元旦",
+          "start": "01-01",
+          "end": "01-03",
+          "workdays": [
+            "01-04"
+          ]
+        },
+        {
+          "name": "春节",
+          "start": "02-15",
+          "end": "02-23",
+          "workdays": [
+            "02-14",
+            "02-28"
+          ]
+        },
+        {
+          "name": "清明节",
+          "start": "04-04",
+          "end": "04-06",
+          "workdays": []
+        },
+        {
+          "name": "劳动节",
+          "start": "05-01",
+          "end": "05-05",
+          "workdays": [
+            "05-09"
+          ]
+        },
+        {
+          "name": "端午节",
+          "start": "06-19",
+          "end": "06-21",
+          "workdays": []
+        },
+        {
+          "name": "中秋节",
+          "start": "09-25",
+          "end": "09-27",
+          "workdays": []
+        },
+        {
+          "name": "国庆节",
+          "start": "10-01",
+          "end": "10-07",
+          "workdays": [
+            "09-20",
+            "10-10"
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2027,
+      "published": "2026-11-05",
+      "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+      "holidays": [
+        {
+          "name": "元旦",
+          "start": "01-01",
+          "end": "01-03",
+          "workdays": []
+        },
+        {
+          "name": "春节",
+          "start": "02-05",
+          "end": "02-13",
+          "workdays": [
+            "01-31",
+            "02-14"
+          ]
+        },
+        {
+          "name": "清明节",
+          "start": "04-03",
+          "end": "04-05",
+          "workdays": []
+        },
+        {
+          "name": "劳动节",
+          "start": "05-01",
+          "end": "05-05",
+          "workdays": [
+            "05-08"
+          ]
+        },
+        {
+          "name": "端午节",
+          "start": "06-09",
+          "end": "06-09",
+          "workdays": []
+        },
+        {
+          "name": "中秋节",
+          "start": "09-15",
+          "end": "09-15",
+          "workdays": []
+        },
+        {
+          "name": "国庆节",
+          "start": "10-01",
+          "end": "10-07",
+          "workdays": [
+            "09-26",
+            "10-09"
+          ]
+        }
+      ]
+    }
+  ]
+}

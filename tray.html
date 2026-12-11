@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' ws://127.0.0.1:5173" />
+    <title>Day 托盘菜单</title>
+  </head>
+  <body class="tray-screen">
+    <div class="tray-layout">
+      <div class="tray-list" role="menu" aria-label="Day 托盘菜单" tabindex="-1">
+        <button type="button" role="menuitem" data-action="focus" aria-haspopup="menu" aria-expanded="false" aria-controls="focus-menu">专注<span class="tray-chevron" aria-hidden="true"></span></button>
+        <button type="button" role="menuitem" data-action="calendar">日历</button>
+        <button type="button" role="menuitem" data-action="notes">备忘录</button>
+        <button type="button" role="menuitem" data-action="clipboard">剪贴板</button>
+        <button type="button" role="menuitem" data-action="calculator">计算器</button>
+        <button type="button" role="menuitem" data-action="preferences">设置</button>
+        <button type="button" role="menuitemcheckbox" data-action="startup" aria-checked="false">开机自启动<span class="tray-check" aria-hidden="true"></span></button>
+        <div class="tray-divider" role="separator"></div>
+        <button type="button" role="menuitem" data-action="quit">退出</button>
+      </div>
+      <div class="tray-flyout" hidden>
+        <div class="tray-list" id="focus-menu" role="menu" aria-label="专注">
+          <button type="button" role="menuitem" data-action="25-minutes">25 分钟</button>
+          <button type="button" role="menuitem" data-action="next-hour">到下个整点</button>
+          <button type="button" role="menuitem" data-action="repeat">重复上次</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/tray-menu.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "channel": "chrome",
+      "args": ["--disable-gpu", "--single-process", "--js-flags=--jitless --max-old-space-size=128"]
+    },
+    "contextOptions": {
+      "viewport": { "width": 1000, "height": 800 },
+      "locale": "zh-CN",
+      "timezoneId": "Asia/Shanghai"
+    }
+  }
+}
