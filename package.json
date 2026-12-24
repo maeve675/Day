@@ -1,7 +1,7 @@
 {
   "name": "day-widget",
   "productName": "Day",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Minimal project day counter and focus timer for Windows.",
   "author": "Day",

@@ -11,7 +11,7 @@ app.setAppUserModelId('studio.day.widget')
 
 const MIN_SIZE = 168
 const MAX_SIZE = 600
-let win, tray, homeBounds, panelBounds, boundsTimer, gestureTimer, gestureTarget, gestureEdge
+let win, tray, homeBounds, panelBounds, boundsTimer, gestureTimer, gestureTarget, moveWindow
 let store
 let holidays
 let DataStore, FocusEngine, loadHolidayData, backup, validShortcut
@@ -63,15 +63,25 @@ function queueSave() {
   boundsTimer = setTimeout(saveBounds, 180)
 }
 
+function dragBounds(x, y, { width, height }, area) {
+  return {
+    x: Math.round(Math.max(area.x - width + 64, Math.min(x, area.x + area.width - 64))),
+    y: Math.round(Math.max(area.y, Math.min(y, area.y + area.height - 64))),
+    width, height,
+  }
+}
+
 function stopGesture() {
   if (!gestureTimer) return
   clearInterval(gestureTimer)
   gestureTimer = undefined
   const applied = gestureTarget
   gestureTarget = null
-  gestureEdge = undefined
   if (!win || win.isDestroyed()) return
-  const bounds = applied ?? win.getBounds()
+  finishGesture(applied ?? win.getBounds())
+}
+
+function finishGesture(bounds) {
   if (panelOpen) {
     panelBounds = bounds
     homeBounds = fitBounds({ ...homeBounds, x: bounds.x + (bounds.width - homeBounds.width) / 2, y: bounds.y + (bounds.height - homeBounds.height) / 2 })
@@ -406,7 +416,13 @@ function installIPC() {
       width: expected && Math.abs(raw.width - expected.width) <= 2 ? expected.width : raw.width,
       height: expected && Math.abs(raw.height - expected.height) <= 2 ? expected.height : raw.height,
     }
-    gestureEdge = edge
+    if (!edge && moveWindow?.(win, () => {
+      const bounds = win.getBounds()
+      // Keep the original logical size across fractional-DPI rounding.
+      const next = dragBounds(bounds.x, bounds.y, base, screen.getDisplayMatching(bounds).workArea)
+      if (next.x !== bounds.x || next.y !== bounds.y || next.width !== bounds.width || next.height !== bounds.height) win.setBounds(next)
+      finishGesture(next)
+    })) return
     gestureTarget = { ...base }
     let last = { ...base }
     gestureTimer = setInterval(() => {
@@ -415,15 +431,7 @@ function installIPC() {
       const dx = cursor.x - origin.x, dy = cursor.y - origin.y
       let next
       if (!edge) {
-        const display = screen.getDisplayNearestPoint(cursor)
-        const area = display.workArea
-        // Use explicit setBounds instead of setPosition to avoid Windows fractional-DPI growth on secondary monitors.
-        next = {
-          x: Math.round(Math.max(area.x - base.width + 64, Math.min(base.x + dx, area.x + area.width - 64))),
-          y: Math.round(Math.max(area.y, Math.min(base.y + dy, area.y + area.height - 64))),
-          width: base.width,
-          height: base.height,
-        }
+        next = dragBounds(base.x + dx, base.y + dy, base, screen.getDisplayNearestPoint(cursor).workArea)
       } else {
         let { x, y, width, height } = base
         if (edge.includes('e')) width = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.width + dx))
@@ -455,6 +463,9 @@ async function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' },
   })
   if (process.platform === 'win32') {
+    try {
+      moveWindow = require('./windows-move.cjs').moveWindow
+    } catch (error) { console.warn('Day: native window movement unavailable:', error.message) }
     try {
       windowsPaste = require('./windows-paste.cjs').createWindowsPaste()
       windowsPaste.watch(win)

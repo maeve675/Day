@@ -92,7 +92,7 @@ try {
   const { readdir } = await import('node:fs/promises')
   const chime = (await readdir(path.join(root, 'dist/assets'))).find(name => name.startsWith('focus-chime-'))
   assert.deepEqual(extractFile(archive, path.join('dist', 'assets', chime)), await readFile(path.join(root, 'assets/focus-chime.wav')))
-  assert.equal(await app.evaluate(({ app }) => app.getVersion()), '0.8.2')
+  assert.equal(await app.evaluate(({ app }) => app.getVersion()), '0.8.3')
   await app.close()
   const dataPath = path.join(directory, 'data.json')
   const audioSeed = JSON.parse(await readFile(dataPath, 'utf8'))
@@ -164,6 +164,6 @@ try {
   await audioPage.waitForFunction(() => document.querySelector('.focus-ring')?.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
   assert.equal((await audioPage.evaluate(() => window.desktop.focusReady())).timers.countdown.status, 'running')
   await mkdir(path.join(root, 'output/playwright'), { recursive: true })
-  await writeFile(path.join(root, 'output/playwright/package-check.json'), JSON.stringify({ checkedAt: new Date().toISOString(), packaged: true, version: '0.8.2', calculatorVerified: true, runningTimerHiddenInSettings: true, startupDefault: false, calendarFits, persistedAcrossRestart: true, focusSessionSaved: true, assetsMatchSource: true, chimeBundled: true, packagedAudioPlayed: true, digitAnimationToggle: true, steadyDigitsAcrossAllTimerKinds: true, digitPreferencePersisted: true }, null, 2))
-  console.log('PASS Packaged app 0.8.2: calculator, settings layer isolation, saved animation toggle, steady digits in stopwatch/countdown/target time, restart persistence, matching assets, sound and sessions')
+  await writeFile(path.join(root, 'output/playwright/package-check.json'), JSON.stringify({ checkedAt: new Date().toISOString(), packaged: true, version: '0.8.3', calculatorVerified: true, runningTimerHiddenInSettings: true, startupDefault: false, calendarFits, persistedAcrossRestart: true, focusSessionSaved: true, assetsMatchSource: true, chimeBundled: true, packagedAudioPlayed: true, digitAnimationToggle: true, steadyDigitsAcrossAllTimerKinds: true, digitPreferencePersisted: true }, null, 2))
+  console.log('PASS Packaged app 0.8.3: calculator, settings layer isolation, saved animation toggle, steady digits in stopwatch/countdown/target time, restart persistence, matching assets, sound and sessions')
 } finally { await app.close() }
