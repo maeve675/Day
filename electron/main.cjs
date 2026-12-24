@@ -11,7 +11,7 @@ app.setAppUserModelId('studio.day.widget')
 
 const MIN_SIZE = 168
 const MAX_SIZE = 600
-let win, tray, homeBounds, boundsTimer, gestureTimer
+let win, tray, homeBounds, panelBounds, boundsTimer, gestureTimer, gestureTarget, gestureEdge
 let store
 let holidays
 let DataStore, FocusEngine, loadHolidayData, backup, validShortcut
@@ -67,9 +67,13 @@ function stopGesture() {
   if (!gestureTimer) return
   clearInterval(gestureTimer)
   gestureTimer = undefined
+  const applied = gestureTarget
+  gestureTarget = null
+  gestureEdge = undefined
   if (!win || win.isDestroyed()) return
-  const bounds = win.getBounds()
+  const bounds = applied ?? win.getBounds()
   if (panelOpen) {
+    panelBounds = bounds
     homeBounds = fitBounds({ ...homeBounds, x: bounds.x + (bounds.width - homeBounds.width) / 2, y: bounds.y + (bounds.height - homeBounds.height) / 2 })
   } else homeBounds = fitBounds(bounds)
   queueSave()
@@ -84,13 +88,15 @@ function setPanel(open) {
   // Resize the transparent native window once; the renderer animates the content.
   if (open) {
     const base = homeBounds
-    win.setBounds(fitBounds({
+    panelBounds = fitBounds({
       x: base.x + (base.width - 420) / 2,
       y: base.y + (base.height - 640) / 2,
       width: 420,
       height: 640,
-    }, false))
+    }, false)
+    win.setBounds(panelBounds)
   } else {
+    panelBounds = null
     homeBounds = fitBounds(homeBounds)
     win.setBounds(homeBounds)
     queueSave()
@@ -392,23 +398,44 @@ function installIPC() {
     if (edge !== undefined && (!['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].includes(edge) || panelOpen)) return
     stopGesture()
     const origin = screen.getCursorScreenPoint()
-    const base = win.getBounds()
+    const raw = win.getBounds()
+    const expected = panelOpen ? panelBounds : homeBounds
+    const base = {
+      x: raw.x,
+      y: raw.y,
+      width: expected && Math.abs(raw.width - expected.width) <= 2 ? expected.width : raw.width,
+      height: expected && Math.abs(raw.height - expected.height) <= 2 ? expected.height : raw.height,
+    }
+    gestureEdge = edge
+    gestureTarget = { ...base }
+    let last = { ...base }
     gestureTimer = setInterval(() => {
       if (!win || win.isDestroyed()) { stopGesture(); return }
       const cursor = screen.getCursorScreenPoint()
       const dx = cursor.x - origin.x, dy = cursor.y - origin.y
+      let next
       if (!edge) {
         const display = screen.getDisplayNearestPoint(cursor)
         const area = display.workArea
-        win.setPosition(Math.round(Math.max(area.x - base.width + 64, Math.min(base.x + dx, area.x + area.width - 64))), Math.round(Math.max(area.y, Math.min(base.y + dy, area.y + area.height - 64))))
-        return
+        // Use explicit setBounds instead of setPosition to avoid Windows fractional-DPI growth on secondary monitors.
+        next = {
+          x: Math.round(Math.max(area.x - base.width + 64, Math.min(base.x + dx, area.x + area.width - 64))),
+          y: Math.round(Math.max(area.y, Math.min(base.y + dy, area.y + area.height - 64))),
+          width: base.width,
+          height: base.height,
+        }
+      } else {
+        let { x, y, width, height } = base
+        if (edge.includes('e')) width = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.width + dx))
+        if (edge.includes('s')) height = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.height + dy))
+        if (edge.includes('w')) { width = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.width - dx)); x = base.x + base.width - width }
+        if (edge.includes('n')) { height = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.height - dy)); y = base.y + base.height - height }
+        next = { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }
       }
-      let { x, y, width, height } = base
-      if (edge.includes('e')) width = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.width + dx))
-      if (edge.includes('s')) height = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.height + dy))
-      if (edge.includes('w')) { width = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.width - dx)); x = base.x + base.width - width }
-      if (edge.includes('n')) { height = Math.max(MIN_SIZE, Math.min(MAX_SIZE, base.height - dy)); y = base.y + base.height - height }
-      win.setBounds({ x, y, width, height })
+      gestureTarget = next
+      if (next.x === last.x && next.y === last.y && next.width === last.width && next.height === last.height) return
+      last = next
+      win.setBounds(next)
     }, 1000 / 60)
   })
   ipcMain.on('day:gesture-stop', (event) => { trusted(event); stopGesture() })
@@ -418,9 +445,9 @@ async function createWindow() {
   homeBounds = fitBounds(readBounds())
   const previewSettings = process.argv.includes('--settings') || !store.writable
   panelOpen = previewSettings
+  panelBounds = previewSettings ? fitBounds({ ...homeBounds, width: 420, height: 640 }, false) : null
   win = new BrowserWindow({
-    ...homeBounds,
-    ...(previewSettings ? { width: 420, height: 640 } : {}),
+    ...(panelBounds ?? homeBounds),
     title: 'Day', frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, maximizable: false, fullscreenable: false, thickFrame: false,
     hasShadow: false, alwaysOnTop: topmost, skipTaskbar: true, show: false,
@@ -444,7 +471,7 @@ async function createWindow() {
   win.on('hide', () => win.webContents.send('day:visibility', false))
   win.on('focus', refresh)
   win.on('close', (event) => { if (!quitting) { event.preventDefault(); stopGesture(); win.hide() } })
-  win.once('ready-to-show', () => win.show())
+  win.once('ready-to-show', () => { win.setBounds(panelOpen && panelBounds ? panelBounds : homeBounds); win.show() })
   const query = {}
   if (previewSettings) query.settings = '1'
   if (process.env.DAY_DEV_URL) {
